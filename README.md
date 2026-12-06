@@ -141,7 +141,7 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/AMAN40011/Support-Ticket-Management.git
 ```
 
 Navigate to the project directory:
@@ -260,8 +260,20 @@ New users registering through the application cannot assign themselves the admin
 
 | Field | Value |
 |---|---|
-| Email | YOUR_ADMIN_EMAIL |
-| Password | YOUR_ADMIN_PASSWORD |
+| Email |  aman@gmail.com |
+| Password | 123456789 |
+| Role | Admin |
+
+| Field | Value |
+|---|---|
+| Email | priya@gmail.com |
+| Password | 111111111 |
+| Role | Admin |
+
+| Field | Value |
+|---|---|
+| Email | Vivek Mishra |
+| Password | 98765432 |
 | Role | Admin |
 
 ### Regular User Account
