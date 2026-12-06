@@ -80,7 +80,7 @@ function Register() {
         </Link>
 
         <div className="border border-[#E6E8EC] bg-white p-6 sm:p-8">
-          <div className="mb-7">
+          <div className="mb-7 text-center">
             <h1 className="text-2xl font-semibold tracking-tight text-[#172235]">
               Create your account
             </h1>
