@@ -283,28 +283,6 @@ ResolveX includes the following security measures:
 - Users can access and manage only their own tickets.
 - Server-side validation is implemented for ticket operations.
 
-## 🖥️ Application Screenshots
-
-Add screenshots of the completed application in this section.
-
-Suggested screenshots:
-
-1. Login and Registration pages.
-2. User Dashboard and My Tickets page.
-3. Admin Dashboard and Manage Tickets page.
-
-Store your screenshots in a folder such as `screenshots/` in the repository and add them here.
-
-Example:
-
-```markdown
-<img width="851" height="795" alt="Screenshot 2026-12-06 234124" src="https://github.com/user-attachments/assets/b361e3e2-e71e-4334-8eda-302b9ec629bd" />
-
-
-![User Dashboard](screenshots/user-dashboard.png)
-
-![Admin Dashboard](screenshots/admin-dashboard.png)
-```
 
 ## 🧪 Testing
 
