@@ -272,7 +272,7 @@ New users registering through the application cannot assign themselves the admin
 
 | Field | Value |
 |---|---|
-| Email | Vivek Mishra |
+| Email | vivek@gmail.com |
 | Password | 98765432 |
 | Role | Admin |
 
