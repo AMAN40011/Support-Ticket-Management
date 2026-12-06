@@ -147,7 +147,7 @@ git clone https://github.com/AMAN40011/Support-Ticket-Management.git
 Navigate to the project directory:
 
 ```bash
-cd "Ticket Management"
+cd Support-Ticket-Management
 ```
 
 ### 2. Backend Setup
@@ -280,7 +280,6 @@ New users registering through the application cannot assign themselves the admin
 
 Register a new account through the application's registration page.
 
-**Note:** Replace the administrator placeholders with your actual demo credentials before submission. Use a dedicated demo password, not a personal password.
 
 ## 🔒 Security and Authorization
 
