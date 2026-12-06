@@ -134,3 +134,16 @@ export const logoutUser = (req, res) => {
     message: 'Logout successful.',
   })
 }
+
+// Get Logged In User
+export const getProfile = async (req, res) => {
+    res.status(200).json({
+        success: true,
+        user: {
+            id: req.user._id,
+            username: req.user.username,
+            email: req.user.email,
+            role: req.user.role
+        }
+    })
+}

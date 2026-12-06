@@ -1,15 +1,35 @@
-
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, Plus, Ticket } from 'lucide-react'
+import API from '../../api/axios'
+import toast from 'react-hot-toast'
 
 function MyTickets() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('All')
   const [priority, setPriority] = useState('All')
 
-  // Will be replaced with tickets fetched from the backend.
-  const tickets = []
+  const [tickets, setTickets] = useState([])
+const [loading, setLoading] = useState(true)
+
+useEffect(() => {
+  const fetchTickets = async () => {
+    try {
+      const response = await API.get('/ticket/my-tickets')
+      setTickets(response.data.tickets)
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Unable to fetch tickets.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  fetchTickets()
+}, [])
+
+
 
   const filteredTickets = tickets.filter((ticket) => {
     const matchesSearch = ticket.title
@@ -24,6 +44,18 @@ function MyTickets() {
 
     return matchesSearch && matchesStatus && matchesPriority
   })
+
+  const statusStyles = {
+  Open: 'bg-blue-50 text-blue-700',
+  'In Progress': 'bg-amber-50 text-amber-700',
+  Resolved: 'bg-green-50 text-green-700',
+}
+
+const priorityStyles = {
+  Low: 'bg-green-50 text-green-700',
+  Medium: 'bg-amber-50 text-amber-700',
+  High: 'bg-red-50 text-red-700',
+}
 
   return (
     <div className="mx-auto max-w-[1400px]">
@@ -111,10 +143,18 @@ function MyTickets() {
     {ticket.title}
   </Link>
 </td>
-                  <td className="px-5 py-4 text-sm">{ticket.priority}</td>
-                  <td className="px-5 py-4 text-sm">{ticket.status}</td>
+                 <td className="px-5 py-4 text-sm">
+  <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${priorityStyles[ticket.priority]}`}>
+    {ticket.priority}
+  </span>
+</td>
+                  <td className="px-5 py-4 text-sm">
+  <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>
+    {ticket.status}
+  </span>
+</td>
                   <td className="px-5 py-4 text-sm text-[#64748B]">
-                    {ticket.createdAt}
+                  {new Date(ticket.createdAt).toLocaleDateString()}
                   </td>
                 </tr>
               ))}
@@ -131,16 +171,29 @@ function MyTickets() {
 >
   {ticket.title}
 </Link>
-              <div className="flex flex-wrap gap-3 text-xs text-[#64748B]">
-                <span>{ticket.priority} priority</span>
-                <span>{ticket.status}</span>
-                <span>{ticket.createdAt}</span>
-              </div>
+             <div className="flex flex-wrap items-center gap-2">
+  <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${priorityStyles[ticket.priority]}`}>
+    {ticket.priority}
+  </span>
+
+  <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${statusStyles[ticket.status]}`}>
+    {ticket.status}
+  </span>
+
+  <span className="text-xs text-[#64748B]">
+    {new Date(ticket.createdAt).toLocaleDateString()}
+  </span>
+</div>
             </article>
           ))}
         </div>
 
-        {filteredTickets.length === 0 && (
+{loading && (
+  <div className="py-10 text-center text-sm text-[#64748B]">
+    Loading tickets...
+  </div>
+)}
+       {!loading && filteredTickets.length === 0 && (
           <div className="flex min-h-[230px] flex-col items-center justify-center px-5 py-10 text-center">
             <Ticket size={25} className="mb-3 text-[#94A3B8]" />
             <h3 className="text-sm font-semibold text-[#172235]">

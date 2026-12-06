@@ -1,7 +1,13 @@
 
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
+
+import ProtectedRoute from './components/ProtectedRoute'
+
 import AdminTicketDetails from './pages/admin/AdminTicketDetails'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminTickets from './pages/admin/AdminTickets'
+
 import AppLayout from './components/layout/AppLayout'
 
 import Dashboard from './pages/user/Dashboard'
@@ -12,9 +18,6 @@ import EditTicket from './pages/user/EditTicket'
 
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
-
-import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminTickets from './pages/admin/AdminTickets'
 
 function App() {
   return (
@@ -32,27 +35,98 @@ function App() {
       />
 
       <Routes>
-        {/* Pages with Sidebar and Topbar */}
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {/* Protected Application Pages */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          {/* User Routes */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute role="user">
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
 
-          {/* User pages */}
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/tickets" element={<MyTickets />} />
-          <Route path="/tickets/new" element={<CreateTicket />} />
+          <Route
+            path="/tickets"
+            element={
+              <ProtectedRoute role="user">
+                <MyTickets />
+              </ProtectedRoute>
+            }
+          />
 
-          {/* Admin pages */}
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/tickets" element={<AdminTickets />} />
-          <Route path="/admin/tickets/:id" element={<AdminTicketDetails />} />
-          <Route path="/tickets/:id" element={<TicketDetails />} />
-        <Route path="/tickets/:id/edit" element={<EditTicket />} />
+          <Route
+            path="/tickets/new"
+            element={
+              <ProtectedRoute role="user">
+                <CreateTicket />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/tickets/:id"
+            element={
+              <ProtectedRoute role="user">
+                <TicketDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/tickets/:id/edit"
+            element={
+              <ProtectedRoute role="user">
+                <EditTicket />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin Routes */}
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/tickets"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminTickets />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/tickets/:id"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminTicketDetails />
+              </ProtectedRoute>
+            }
+          />
         </Route>
 
-        {/* Pages without Sidebar and Topbar */}
-        
+        {/* Default Route */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+        {/* Authentication Pages */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Unknown Routes */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   )

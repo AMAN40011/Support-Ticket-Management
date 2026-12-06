@@ -1,53 +1,67 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, Ticket, Eye } from 'lucide-react'
 import toast from 'react-hot-toast'
+import API from '../../api/axios'
 
 function AdminTickets() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('All')
   const [priority, setPriority] = useState('All')
 
-  // Temporary sample tickets for frontend testing.
-  const [tickets, setTickets] = useState([
-    {
-      _id: '101',
-      title: 'Unable to access my account',
-      createdBy: 'Rahul Sharma',
-      priority: 'High',
-      status: 'Open',
-      createdAt: 'Dec 04, 2026',
-    },
-    {
-      _id: '102',
-      title: 'Payment issue with subscription',
-      createdBy: 'Priya Patel',
-      priority: 'Medium',
-      status: 'In Progress',
-      createdAt: 'Dec 03, 2026',
-    },
-    {
-      _id: '103',
-      title: 'Unable to update profile',
-      createdBy: 'Amit Kumar',
-      priority: 'Low',
-      status: 'Resolved',
-      createdAt: 'Dec 02, 2026',
-    },
-  ])
+  const [tickets, setTickets] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  function handleStatusChange(ticketId, newStatus) {
-    const updatedTickets = tickets.map((ticket) =>
-      ticket._id === ticketId
-        ? { ...ticket, status: newStatus }
-        : ticket
-    )
+  const priorityStyles = {
+  Low: 'bg-green-50 text-green-700',
+  Medium: 'bg-amber-50 text-amber-700',
+  High: 'bg-red-50 text-red-700',
+}
 
-    setTickets(updatedTickets)
-    toast.success('Ticket status updated.')
+  // Fetch All Tickets
+  useEffect(() => {
+    const fetchTickets = async () => {
+      try {
+        const response = await API.get('/ticket/admin/all')
+        setTickets(response.data.tickets)
+      } catch (error) {
+        toast.error(
+          error.response?.data?.message || 'Unable to fetch tickets.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchTickets()
+  }, [])
+
+  // Update Ticket Status
+  async function handleStatusChange(ticketId, newStatus) {
+    try {
+      const response = await API.post(
+        `/ticket/admin/status/${ticketId}`,
+        { status: newStatus }
+      )
+
+      setTickets(
+        tickets.map((ticket) =>
+          ticket._id === ticketId
+            ? { ...ticket, status: newStatus }
+            : ticket
+        )
+      )
+
+      toast.success(response.data.message || 'Ticket status updated.')
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Unable to update ticket status.'
+      )
+    }
   }
 
+  // Search and Filter Tickets
   const filteredTickets = tickets.filter((ticket) => {
     const matchesSearch = ticket.title
       .toLowerCase()
@@ -142,12 +156,14 @@ function AdminTickets() {
                   </td>
 
                   <td className="px-5 py-4 text-sm text-[#64748B]">
-                    {ticket.createdBy}
+                    {ticket.createdBy?.username || 'Unknown User'}
                   </td>
 
-                  <td className="px-5 py-4 text-sm">
-                    {ticket.priority}
-                  </td>
+                  <td className="px-5 py-4">
+  <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${priorityStyles[ticket.priority]}`}>
+    {ticket.priority}
+  </span>
+</td>
 
                   <td className="px-5 py-4">
                     <select
@@ -164,12 +180,12 @@ function AdminTickets() {
                   </td>
 
                   <td className="px-5 py-4 text-sm text-[#64748B]">
-                    {ticket.createdAt}
+                    {new Date(ticket.createdAt).toLocaleDateString()}
                   </td>
 
                   <td className="px-5 py-4">
                     <Link
-                     to={`/admin/tickets/${ticket._id}`}
+                      to={`/admin/tickets/${ticket._id}`}
                       className="inline-flex items-center gap-1 text-sm font-medium text-[#2864D8] hover:underline"
                     >
                       <Eye size={15} />
@@ -192,13 +208,15 @@ function AdminTickets() {
                 </h3>
 
                 <p className="mt-1 text-xs text-[#64748B]">
-                  Created by {ticket.createdBy}
+                  Created by {ticket.createdBy?.username || 'Unknown User'}
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3 text-xs text-[#64748B]">
                 <span>{ticket.priority} priority</span>
-                <span>{ticket.createdAt}</span>
+                <span>
+                  {new Date(ticket.createdAt).toLocaleDateString()}
+                </span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
@@ -226,7 +244,13 @@ function AdminTickets() {
           ))}
         </div>
 
-        {filteredTickets.length === 0 && (
+        {loading && (
+          <div className="py-10 text-center text-sm text-[#64748B]">
+            Loading tickets...
+          </div>
+        )}
+
+        {!loading && filteredTickets.length === 0 && (
           <div className="flex min-h-[230px] flex-col items-center justify-center px-5 py-10 text-center">
             <Ticket size={25} className="mb-3 text-[#94A3B8]" />
 

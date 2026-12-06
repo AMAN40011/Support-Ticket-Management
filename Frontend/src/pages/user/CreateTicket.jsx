@@ -1,7 +1,7 @@
-
 import toast from 'react-hot-toast'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import API from '../../api/axios'
 import { ArrowLeft, Send } from 'lucide-react'
 
 function CreateTicket() {
@@ -10,6 +10,7 @@ function CreateTicket() {
     description: '',
     priority: 'Medium',
   })
+  const navigate = useNavigate()
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -20,27 +21,44 @@ function CreateTicket() {
     })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (!formData.title.trim()) {
-      return toast.error('Please enter a ticket title.')
+        return toast.error('Please enter a ticket title.')
     }
 
     if (formData.title.trim().length < 5) {
-      return toast.error('Title must contain at least 5 characters.')
+        return toast.error('Title must contain at least 5 characters.')
     }
 
     if (!formData.description.trim()) {
-      return toast.error('Please describe your issue.')
+        return toast.error('Please describe your issue.')
     }
 
     if (formData.description.trim().length < 10) {
-      return toast.error('Description must contain at least 10 characters.')
+        return toast.error('Description must contain at least 10 characters.')
     }
 
-    toast.success('Form validated successfully!')
-  }
+    try {
+        const response = await API.post('/ticket/create', formData)
+
+        toast.success(response.data.message || 'Ticket created successfully!')
+
+        setFormData({
+            title: '',
+            description: '',
+            priority: 'Medium',
+        })
+
+        navigate('/tickets')
+
+    } catch (error) {
+        toast.error(
+            error.response?.data?.message || 'Unable to create ticket. Please try again.'
+        )
+    }
+}
 
   return (
     <div className="w-full max-w-4xl">

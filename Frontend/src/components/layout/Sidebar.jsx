@@ -1,8 +1,13 @@
 
-import { NavLink, useLocation } from 'react-router-dom'
+import { useContext } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { AuthContext } from '../../context/authcontext'
+import API from '../../api/axios'
+import toast from 'react-hot-toast'
 import {
   LayoutDashboard,
   Ticket,
+   LogOut,
   Plus,
   X,Headset
 } from 'lucide-react';
@@ -21,9 +26,25 @@ const adminNavigation = [
 function Sidebar({ open, onClose }) {
   const location = useLocation()
 
-  const isAdmin = location.pathname.startsWith('/admin')
+ const { user, setUser } = useContext(AuthContext)
+const navigate = useNavigate()
 
-  const navigation = isAdmin ? adminNavigation : userNavigation
+  const isAdmin = user?.role === 'admin'
+
+const navigation = isAdmin ? adminNavigation : userNavigation
+
+  async function handleLogout() {
+    try {
+        await API.get('/user/logout')
+
+        setUser(null)
+        toast.success('Logged out successfully.')
+        navigate('/login')
+
+    } catch (error) {
+        toast.error('Logout failed. Please try again.')
+    }
+}
 
   return (
     <>
@@ -75,6 +96,7 @@ function Sidebar({ open, onClose }) {
               <NavLink
                 key={path}
                 to={path}
+                  end={path === '/tickets'}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-md px-3 py-2.5 text-[13px] ${
@@ -92,19 +114,30 @@ function Sidebar({ open, onClose }) {
         </div>
 
         <div className="mt-auto border-t border-white/10 p-5">
-          <div className="flex items-center gap-3 px-2 py-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-600 text-sm font-medium">
-              AP
-            </div>
+ <div className="flex items-center gap-3 px-2 py-2">
+  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-600 text-sm font-medium uppercase">
+    {user?.username?.charAt(0) || 'U'}
+  </div>
 
-            <div>
-              <p className="text-sm font-medium">Account</p>
-              <p className="text-xs text-slate-400">
-                {isAdmin ? 'Administrator' : 'User workspace'}
-              </p>
-            </div>
-          </div>
-        </div>
+  <div className="min-w-0">
+    <p className="truncate text-sm font-medium">
+      {user?.username || 'User'}
+    </p>
+
+    <p className="text-xs text-slate-400">
+      {isAdmin ? 'Administrator' : 'User'}
+    </p>
+  </div>
+</div>
+
+  <button
+    onClick={handleLogout}
+    className="mt-3 flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+  >
+    <LogOut size={14} />
+    Logout
+  </button>
+</div>
       </aside>
     </>
   )

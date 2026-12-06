@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import API from '../../api/axios'
 import { Headset, Eye, EyeOff, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -15,36 +16,53 @@ function Register() {
     confirmPassword: '',
   })
 
+  const navigate = useNavigate()
+
   function handleChange(event) {
     const { name, value } = event.target
     setFormData({ ...formData, [name]: value })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (!formData.name.trim()) {
-      return toast.error('Please enter your full name.')
+        return toast.error('Please enter your full name.')
     }
 
     if (!formData.email.trim()) {
-      return toast.error('Please enter your email address.')
+        return toast.error('Please enter your email address.')
     }
 
     if (!formData.email.includes('@') || !formData.email.includes('.')) {
-      return toast.error('Please enter a valid email address.')
+        return toast.error('Please enter a valid email address.')
     }
 
     if (formData.password.length < 8) {
-      return toast.error('Password must contain at least 8 characters.')
+        return toast.error('Password must contain at least 8 characters.')
     }
 
     if (formData.password !== formData.confirmPassword) {
-      return toast.error('Passwords do not match.')
+        return toast.error('Passwords do not match.')
     }
 
-    toast.success('Registration form validated successfully!')
-  }
+    try {
+        await API.post('/user/register', {
+            username: formData.name,
+            email: formData.email,
+            password: formData.password
+        })
+
+        toast.success('Account created successfully!')
+
+        navigate('/login')
+
+    } catch (error) {
+        toast.error(
+            error.response?.data?.message || 'Registration failed. Please try again.'
+        )
+    }
+}
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F7F7F4] px-4 py-10">

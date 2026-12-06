@@ -1,27 +1,50 @@
 
 import toast from 'react-hot-toast'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
-
-// Temporary ticket data until backend integration.
-const ticket = {
-  _id: '101',
-  title: 'Unable to access my account',
-  description: 'I am unable to log in to my account. The system displays an invalid credentials message even though my details are correct.',
-  priority: 'High',
-  status: 'Open',
-}
+import API from '../../api/axios'
 
 function EditTicket() {
   const { id } = useParams()
+  const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
-    title: ticket.title,
-    description: ticket.description,
-    priority: ticket.priority,
+    title: '',
+    description: '',
+    priority: 'Medium',
   })
 
+  const [ticket, setTicket] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  // Fetch Existing Ticket
+  useEffect(() => {
+    const fetchTicket = async () => {
+      try {
+        const response = await API.get(`/ticket/${id}`)
+        const ticketData = response.data.ticket
+
+        setTicket(ticketData)
+
+        setFormData({
+          title: ticketData.title,
+          description: ticketData.description,
+          priority: ticketData.priority,
+        })
+      } catch (error) {
+        toast.error(
+          error.response?.data?.message || 'Unable to fetch ticket.'
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchTicket()
+  }, [id])
+
+  // Handle Input Changes
   function handleChange(event) {
     const { name, value } = event.target
 
@@ -31,7 +54,8 @@ function EditTicket() {
     })
   }
 
-  function handleSubmit(event) {
+  // Update Ticket
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (!formData.title.trim()) {
@@ -50,41 +74,52 @@ function EditTicket() {
       return toast.error('Description must contain at least 10 characters.')
     }
 
-    toast.success('Ticket updated successfully!')
+    try {
+      const response = await API.post(`/ticket/update/${id}`, formData)
+
+      toast.success(response.data.message || 'Ticket updated successfully!')
+      navigate(`/tickets/${id}`)
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || 'Unable to update ticket.'
+      )
+    }
   }
 
-  if (!id) {
+  if (loading) {
+    return <p className="text-sm text-[#64748B]">Loading ticket...</p>
+  }
+
+  if (!ticket) {
     return <p className="text-sm text-[#64748B]">Ticket not found.</p>
   }
 
   if (ticket.status !== 'Open') {
-  return (
-    <div className="max-w-4xl">
-      <Link
-        to={`/tickets/${id}`}
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#64748B] hover:text-[#2864D8]"
-      >
-        <ArrowLeft size={16} />
-        Back to ticket
-      </Link>
+    return (
+      <div className="max-w-4xl">
+        <Link
+          to={`/tickets/${id}`}
+          className="mb-5 inline-flex items-center gap-2 text-sm text-[#64748B] hover:text-[#2864D8]"
+        >
+          <ArrowLeft size={16} />
+          Back to ticket
+        </Link>
 
-      <div className="border border-[#E1E5EA] bg-white p-6">
-        <h2 className="text-base font-semibold text-[#172235]">
-          Ticket cannot be edited
-        </h2>
+        <div className="border border-[#E1E5EA] bg-white p-6">
+          <h2 className="text-base font-semibold text-[#172235]">
+            Ticket cannot be edited
+          </h2>
 
-        <p className="mt-2 text-sm text-[#64748B]">
-          Only tickets with Open status can be edited.
-        </p>
+          <p className="mt-2 text-sm text-[#64748B]">
+            Only tickets with Open status can be edited.
+          </p>
+        </div>
       </div>
-    </div>
-  )
-}
+    )
+  }
 
   return (
     <div className="w-full max-w-4xl">
-
-      {/* Page heading */}
       <div className="mb-6">
         <Link
           to={`/tickets/${id}`}
@@ -103,15 +138,12 @@ function EditTicket() {
         </p>
       </div>
 
-      {/* Edit ticket form */}
       <form
         onSubmit={handleSubmit}
         noValidate
         className="border border-[#E1E5EA] bg-white"
       >
         <div className="space-y-5 p-5 sm:p-6">
-
-          {/* Title */}
           <div>
             <label
               htmlFor="title"
@@ -138,7 +170,6 @@ function EditTicket() {
             </div>
           </div>
 
-          {/* Description */}
           <div>
             <label
               htmlFor="description"
@@ -165,7 +196,6 @@ function EditTicket() {
             </div>
           </div>
 
-          {/* Priority */}
           <div>
             <label
               htmlFor="priority"
@@ -186,12 +216,9 @@ function EditTicket() {
               <option value="High">High</option>
             </select>
           </div>
-
         </div>
 
-        {/* Form actions */}
         <div className="flex flex-col-reverse gap-3 border-t border-[#E6E8EC] bg-[#FAFBFC] px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-
           <Link
             to={`/tickets/${id}`}
             className="flex h-10 items-center justify-center rounded-md border border-[#DCE1E8] bg-white px-5 text-sm font-medium text-[#475569] hover:bg-[#F1F3F6]"
@@ -206,7 +233,6 @@ function EditTicket() {
             <Save size={15} />
             Save changes
           </button>
-
         </div>
       </form>
     </div>

@@ -1,10 +1,13 @@
 
 import { Bell, Menu } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
+import { useContext } from 'react'
+import { AuthContext } from '../../context/authcontext'
 
 function Topbar({ onMenuClick }) {
   const location = useLocation()
-
+const { user } = useContext(AuthContext)
+const isAdminn = user?.role === 'admin'
   const isAdmin = location.pathname.startsWith('/admin')
 
   return (
@@ -41,11 +44,11 @@ function Topbar({ onMenuClick }) {
 
         <div className="flex items-center gap-2 border-l border-[#E6E8EC] pl-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EAF0FC] text-xs font-semibold text-[#2864D8]">
-            AP
+           {user?.username?.charAt(0).toUpperCase() || 'U'}
           </div>
 
           <span className="hidden text-xs font-medium text-[#172235] sm:block">
-            {isAdmin ? 'Administrator' : 'My Account'}
+           {user?.username || 'User'}
           </span>
         </div>
       </div>

@@ -1,10 +1,18 @@
 
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useContext } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AuthContext } from '../../context/authcontext'
+import API from '../../api/axios'
 import { Headset, Eye, EyeOff, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 
+
 function Login() {
+
+
+  const { setUser } = useContext(AuthContext)
+  const navigate = useNavigate()
+
   const [showPassword, setShowPassword] = useState(false)
 
   const [formData, setFormData] = useState({
@@ -17,23 +25,40 @@ function Login() {
     setFormData({ ...formData, [name]: value })
   }
 
-  function handleSubmit(event) {
+ async function handleSubmit(event) {
     event.preventDefault()
 
     if (!formData.email.trim()) {
-      return toast.error('Please enter your email address.')
+        return toast.error('Please enter your email address.')
     }
 
     if (!formData.email.includes('@') || !formData.email.includes('.')) {
-      return toast.error('Please enter a valid email address.')
+        return toast.error('Please enter a valid email address.')
     }
 
     if (!formData.password) {
-      return toast.error('Please enter your password.')
+        return toast.error('Please enter your password.')
     }
 
-    toast.success('Login form validated successfully!')
-  }
+    try {
+        const response = await API.post('/user/login', formData)
+
+        setUser(response.data.user)
+
+        toast.success('Login successful!')
+
+        if (response.data.user.role === 'admin') {
+            navigate('/admin/dashboard')
+        } else {
+            navigate('/dashboard')
+        }
+
+    } catch (error) {
+        toast.error(
+            error.response?.data?.message || 'Login failed. Please try again.'
+        )
+    }
+}
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F7F7F4] px-4 py-10">

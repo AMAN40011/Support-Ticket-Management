@@ -86,7 +86,8 @@ export const viewTickets = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const ticket = await Ticket.findById(id);
+        const ticket = await Ticket.findById(id)
+    .populate('createdBy', 'username email');
 
         if (!ticket) {
             return res.status(404).json({
@@ -96,16 +97,16 @@ export const viewTickets = async (req, res) => {
         }
 
         const isOwner =
-            ticket.createdBy.toString() === req.user._id.toString();
+    ticket.createdBy._id.toString() === req.user._id.toString();
 
-        const isAdmin = req.user.role === 'admin';
+const isAdmin = req.user.role === 'admin';
 
-        if (!isOwner && !isAdmin) {
-            return res.status(403).json({
-                success: false,
-                message: "You are not authorized to view this ticket"
-            });
-        }
+if (!isOwner && !isAdmin) {
+    return res.status(403).json({
+        success: false,
+        message: "You are not authorized to view this ticket"
+    });
+}
 
         return res.status(200).json({
             success: true,
