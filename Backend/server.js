@@ -4,7 +4,8 @@ import dotenv from "dotenv";
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { connectDB } from "./config/db.js";
-import userRoutes from './routes/user.js';
+import authRoutes from './routes/user.js';
+import tickets from './routes/tickets.js'
 
 const app=express();
 dotenv.config();
@@ -23,7 +24,8 @@ app.use(cors({
 await connectDB();
 
 //API Route
-app.use('/user',userRoutes);
+app.use('/user',authRoutes);
+app.use('/ticket',tickets);
 
 //Test Route
 app.get("/",(req,res)=>{
